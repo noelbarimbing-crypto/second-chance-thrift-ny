@@ -1,0 +1,353 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Second Chance Thrift N/Y - Toko fashion thrift vintage Indonesia.">
+<title>Second Chance Thrift N/Y</title>
+
+
+
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+
+<header class="navbar">
+  <a href="#" class="logo">
+    SECOND CHANCE <span>THRIFT N/Y</span>
+  </a>
+
+  <nav>
+    <a href="#home">Home</a>
+    <a href="#products">Shop</a>
+    <a href="#about">About</a>
+  </nav>
+
+  <div class="nav-actions">
+    <button id="accountBtn" class="nav-btn">Login</button>
+    <button id="cartBtn" class="nav-btn cart-button">
+      Bag (<span id="cartCount">0</span>)
+    </button><button id="adminBtn" class="nav-btn">
+  Admin
+    </button>
+  </div>
+</header>
+
+<main>
+
+  <!-- HERO -->
+  <section class="hero" id="home">
+    <div class="hero-content">
+      <p class="eyebrow">EST. 2026 • VINTAGE COLLECTION</p>
+      <h1>GIVE FASHION<br> A SECOND LIFE.</h1>
+      <p>
+        Temukan pakaian vintage pilihan dengan
+        karakter unik dan harga bersahabat.
+      </p>
+      <a href="#products" class="primary-btn">EXPLORE COLLECTION</a>
+    </div>
+    <div class="hero-image">
+      <img
+        src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=1000"
+        alt="Vintage fashion collection">
+    </div>
+  </section>
+
+  <!-- INFO -->
+  <section class="info-strip">
+    <span>✦ QUALITY THRIFT</span>
+    <span>✦ AFFORDABLE PRICE</span>
+    <span>✦ UNIQUE STYLE</span>
+  </section>
+
+  <!-- PRODUCTS -->
+  <section class="products-section" id="products">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">OUR COLLECTION</p>
+        <h2>Find Your Vintage</h2>
+        <p>Temukan gaya terbaikmu bersama kami.</p>
+      </div>
+    </div>
+
+    <div class="shop-tools">
+      <input
+        type="search"
+        id="searchInput"
+        placeholder="Cari baju favoritmu...">
+
+      <select id="categoryFilter">
+        <option value="all">Semua Kategori</option>
+        <option value="Hoodie">Hoodie</option>
+        <option value="Jacket">Jacket</option>
+        <option value="Shirt">Shirt</option>
+        <option value="Pants">Pants</option>
+      </select>
+    </div>
+
+    <div class="product-grid" id="productGrid"></div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="about-section" id="about">
+    <p class="eyebrow">OUR STORY</p>
+    <h2>Fashion Never Gets Old.</h2>
+    <p>
+      Second Chance Thrift N/Y hadir untuk memberikan
+      kesempatan kedua bagi pakaian berkualitas.
+      Kami percaya bahwa gaya tidak harus mahal.
+      Setiap pakaian memiliki karakter dan cerita tersendiri.
+    </p>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="contact-section">
+    <h2>LET'S GET IN TOUCH</h2>
+    <p>Temukan koleksi thrift favoritmu sekarang.</p>
+    <a id="contactLink" href="#" class="primary-btn">
+      CONTACT US
+    </a>
+  </section>
+
+</main>
+
+<footer>
+  <h3>SECOND CHANCE THRIFT N/Y</h3>
+  <p>Vintage fashion, new stories.</p>
+  <p>© 2026 Second Chance Thrift N/Y</p>
+</footer>
+
+<!-- LOGIN / REGISTER MODAL -->
+<div class="modal" id="authModal">
+  <div class="modal-box">
+    <button class="close-btn" data-close="authModal">×</button>
+
+    <p class="eyebrow">WELCOME TO OUR STORE</p>
+    <h2 id="authTitle">Login Account</h2>
+
+    <form id="authForm">
+      <input
+        type="text"
+        id="fullName"
+        placeholder="Nama lengkap"
+        class="register-field hidden">
+
+      <input
+        type="email"
+        id="email"
+        placeholder="Email"
+        required>
+
+      <input
+        type="password"
+        id="password"
+        placeholder="Password"
+        required>
+
+      <button type="submit" class="primary-btn full-btn" id="authSubmit">
+        LOGIN
+      </button>
+    </form>
+
+    <p class="switch-auth">
+      Belum punya akun?
+      <button id="switchAuth">Daftar di sini</button>
+    </p>
+    <p id="authMessage" class="message"></p>
+  </div>
+</div>
+
+<!-- CART MODAL -->
+<div class="modal" id="cartModal">
+  <div class="modal-box cart-box">
+    <button class="close-btn" data-close="cartModal">×</button>
+    <p class="eyebrow">YOUR SHOPPING BAG</p>
+    <h2>Keranjang Belanja</h2>
+
+    <div id="cartItems"></div>
+
+    <div class="cart-total">
+      <span>Total</span>
+      <strong id="cartTotal">Rp0</strong>
+    </div>
+
+    <button id="checkoutBtn" class="primary-btn full-btn">
+      CHECKOUT
+    </button>
+  </div>
+</div>
+
+<!-- CHECKOUT MODAL -->
+<div class="modal" id="checkoutModal">
+  <div class="modal-box">
+    <button class="close-btn" data-close="checkoutModal">×</button>
+    <p class="eyebrow">ORDER INFORMATION</p>
+    <h2>Checkout</h2>
+
+    <form id="checkoutForm">
+      <input
+        type="text"
+        id="customerName"
+        placeholder="Nama penerima"
+        required>
+
+      <input
+        type="tel"
+        id="customerPhone"
+        placeholder="Nomor WhatsApp"
+        required>
+
+      <textarea
+        id="customerAddress"
+        placeholder="Alamat lengkap pengiriman"
+        required></textarea>
+
+      <select id="shippingMethod">
+        <option value="JNE">JNE</option>
+        <option value="J&T">J&T</option>
+        <option value="SiCepat">SiCepat</option>
+        <option value="Ambil langsung">Ambil langsung</option>
+      </select>
+
+      <div id="checkoutSummary"></div>
+
+      <button type="submit" class="primary-btn full-btn">
+        PESAN MELALUI WHATSAPP
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- ADMIN DASHBOARD -->
+<div class="modal" id="adminModal">
+  <div class="modal-box admin-box">
+
+    <button class="close-btn" data-close="adminModal">×</button>
+
+    <p class="eyebrow">STORE MANAGEMENT</p>
+    <h2>Admin Dashboard</h2>
+
+    <div class="admin-stats">
+      <div>
+        <strong id="adminProductCount">0</strong>
+        <span>Total Produk</span>
+      </div>
+      <div>
+        <strong id="adminStockCount">0</strong>
+        <span>Jenis Koleksi</span>
+      </div>
+    </div>
+
+<!-- RIWAYAT PESANAN ADMIN -->
+<section class="admin-orders">
+
+  <h3>Riwayat Pesanan</h3>
+
+  <div class="order-summary">
+    <div>
+      <strong id="adminOrderCount">0</strong>
+      <span>Total Pesanan</span>
+    </div>
+
+    <div>
+      <strong id="pendingOrderCount">0</strong>
+      <span>Menunggu Konfirmasi</span>
+    </div>
+  </div>
+
+  <div id="adminOrderList">
+    <p>Belum ada pesanan masuk.</p>
+  </div>
+
+</section>
+<!-- AKHIR RIWAYAT PESANAN -->
+
+    <h3 id="productFormTitle">Tambah Produk Baru</h3>
+
+    <form id="adminProductForm">
+
+      <input type="hidden" id="editProductId">
+
+      <input
+        type="text"
+        id="adminProductName"
+        placeholder="Nama produk"
+        required>
+
+      <select id="adminProductCategory" required>
+        <option value="Hoodie">Hoodie</option>
+        <option value="Jacket">Jacket</option>
+        <option value="Shirt">Shirt</option>
+        <option value="Pants">Pants</option>
+      </select>
+
+      <input
+        type="number"
+        id="adminProductPrice"
+        placeholder="Harga produk (contoh: 85000)"
+        min="1"
+        required>
+
+      <input
+        type="text"
+        id="adminProductSize"
+        placeholder="Ukuran (S, M, L, XL)"
+        required>
+
+<input
+  type="number"
+  id="adminProductStock"
+  placeholder="Jumlah stok produk"
+  min="0"
+  value="1"
+  required>
+
+      <select id="adminProductCondition">
+        <option value="Good Condition">Good Condition</option>
+        <option value="Very Good">Very Good</option>
+        <option value="Like New">Like New</option>
+      </select>
+
+      <label for="adminProductImage">
+  Foto Produk dari Galeri
+</label>
+
+<input
+  type="file"
+  id="adminProductImage"
+  accept="image/*">
+
+<img
+  id="adminImagePreview"
+  class="admin-image-preview"
+  style="display:none"
+  alt="Preview foto produk">
+
+      <button type="submit" class="primary-btn full-btn">
+        SIMPAN PRODUK
+      </button>
+
+      <button
+        type="button"
+        id="cancelEdit"
+        class="nav-btn hidden">
+        BATAL EDIT
+      </button>
+
+    </form>
+
+    <p id="adminMessage" class="message"></p>
+
+    <hr>
+
+    <h3>Daftar Produk Toko</h3>
+
+    <div id="adminProductList"></div>
+
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
