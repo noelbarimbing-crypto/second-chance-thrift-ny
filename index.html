@@ -347,7 +347,17 @@
 
   </div>
 </div>
-
-<script src="script.js"></script>
+  
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+alert(
+  window.supabase
+  ? "SUPABASE LIBRARY BERHASIL DIMUAT"
+  : "SUPABASE LIBRARY GAGAL DIMUAT"
+);
+  </script>
+<script src="script.js"
+onload="alert('SCRIPT.JS BERHASIL DIMUAT')"
+onerror="alert('SCRIPT.JS GAGAL DIMUAT')"></script>
 </body>
 </html>

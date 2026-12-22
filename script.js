@@ -1,4 +1,29 @@
+const SUPABASE_URL = "https://xerlvizgutttfgedydrf.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_v8M54m2GCvz44bWBZ1yi_w_hpNTx7gC";
 
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_ANON_KEY
+);
+console.log("Supabase Client:", supabaseClient);
+
+async function testSupabaseConnection() {
+    const { data, error } = await supabaseClient
+        .from("products")
+        .select("*")
+        .limit(5);
+
+    if (error) {
+        console.error("KONEKSI GAGAL:", error.message);
+      alert("KONEKSI GAGAL: " + error.message);
+    } else {
+        console.log("KONEKSI BERHASIL:", data);
+      alert("KONEKSI DATABASE BERHASIL");
+    }
+}
+testSupabaseConnection();
+alert("SCRIPT.JS BERJALAN");
+// =====================================
 // ===================================
 // SECOND CHANCE THRIFT N/Y
 // MAIN JAVASCRIPT
