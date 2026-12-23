@@ -434,89 +434,115 @@ switchAuth.addEventListener("click", () => {
   authMessage.textContent = "";
 });
 
-authForm.addEventListener("submit", event => {
-  event.preventDefault();
 
-  const email = document.getElementById("email").value.trim().toLowerCase();
-  const password = document.getElementById("password").value;
+authForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
 
-  if (isRegister) {
-    const name = fullName.value.trim();
+    const email = document.getElementById("email").value
+        .trim().toLowerCase();
 
-    if (!name) {
-      authMessage.textContent = "Nama harus diisi.";
-      return;
+    const password = document.getElementById("password").value;
+
+    authMessage.textContent = "Memproses...";
+
+    try {
+        if (isRegister) {
+            const name = fullName.value.trim();
+
+            if (!name) {
+                authMessage.textContent = "Nama harus diisi.";
+                return;
+            }
+
+            if (password.length < 6) {
+                authMessage.textContent =
+                    "Password minimal 6 karakter.";
+                return;
+            }
+
+            const { data, error } =
+                await supabaseClient.auth.signUp({
+                    email: email,
+                    password: password,
+                    options: {
+                        data: {
+                            full_name: name
+                        }
+                    }
+                });
+
+            if (error) throw error;
+
+            if (data.session) {
+                currentUser = {
+                    name: name,
+                    email: email
+                };
+
+                updateAccountButton();
+
+                authMessage.textContent =
+                    "Registrasi berhasil!";
+
+                setTimeout(() => {
+                    closeModal("authModal");
+                    authForm.reset();
+                    resetAuthForm();
+                }, 700);
+
+            } else {
+                authMessage.textContent =
+                    "Registrasi berhasil. Periksa email untuk verifikasi akun.";
+            }
+
+        } else {
+            const { data, error } =
+                await supabaseClient.auth.signInWithPassword({
+                    email: email,
+                    password: password
+                });
+
+            if (error) throw error;
+
+            const user = data.user;
+
+            let displayName =
+                user.user_metadata?.full_name ||
+                email.split("@")[0];
+
+            const { data: profile } =
+                await supabaseClient
+                    .from("profiles")
+                    .select("full_name")
+                    .eq("id", user.id)
+                    .maybeSingle();
+
+            if (profile?.full_name) {
+                displayName = profile.full_name;
+            }
+
+            currentUser = {
+                name: displayName,
+                email: user.email
+            };
+
+            updateAccountButton();
+
+            authMessage.textContent = "Login berhasil!";
+
+            setTimeout(() => {
+                closeModal("authModal");
+                authForm.reset();
+                resetAuthForm();
+            }, 700);
+        }
+
+    } catch (error) {
+        console.error("AUTH ERROR:", error);
+        authMessage.textContent = error.message;
     }
-
-    if (password.length < 6) {
-      authMessage.textContent =
-        "Password minimal 6 karakter.";
-      return;
-    }
-
-    const existingUser = users.find(
-      user => user.email === email
-    );
-
-    if (existingUser) {
-      authMessage.textContent =
-        "Email sudah terdaftar.";
-      return;
-    }
-
-    users.push({
-      name: name,
-      email: email,
-      password: password
-    });
-
-    currentUser = {
-      name: name,
-      email: email
-    };
-
-    saveData();
-    authMessage.textContent =
-      "Registrasi berhasil! Selamat datang.";
-
-    updateAccountButton();
-
-    setTimeout(() => {
-      closeModal("authModal");
-      authForm.reset();
-      isRegister = false;
-      resetAuthForm();
-    }, 700);
-
-  } else {
-    const user = users.find(
-      item => item.email === email &&
-      item.password === password
-    );
-
-    if (!user) {
-      authMessage.textContent =
-        "Email atau password salah.";
-      return;
-    }
-
-    currentUser = {
-      name: user.name,
-      email: user.email
-    };
-
-    saveData();
-    updateAccountButton();
-
-    authMessage.textContent = "Login berhasil!";
-
-    setTimeout(() => {
-      closeModal("authModal");
-      authForm.reset();
-      resetAuthForm();
-    }, 700);
-  }
 });
+
 
 function resetAuthForm() {
   isRegister = false;
@@ -731,30 +757,40 @@ function escapeAdminHTML(value) {
 }
 
 
-// BUKA DASHBOARD
-adminBtn.addEventListener("click", () => {
-  const pin = prompt("Masukkan PIN Admin:");
-
-  if (pin !== ADMIN_PIN) {
-    alert("PIN Admin salah!");
-    return;
-  }
-
-  // Buka dashboard terlebih dahulu
-  openModal("adminModal");
-
-  // Tampilkan daftar produk
+// BUKA DASHBOARD ADMIN
+adminBtn.addEventListener("click", async () => {
   try {
+    const { data: authData, error: authError } =
+      await supabaseClient.auth.getUser();
+
+    if (authError || !authData.user) {
+      alert("Silakan login terlebih dahulu.");
+      openModal("authModal");
+      return;
+    }
+
+    const { data: profile, error } =
+      await supabaseClient
+        .from("profiles")
+        .select("role")
+        .eq("id", authData.user.id)
+        .single();
+
+    if (error) throw error;
+
+    if (profile.role !== "admin") {
+      alert("Akses ditolak. Akun bukan administrator.");
+      return;
+    }
+
+    openModal("adminModal");
+
     renderAdminProducts();
-  } catch (error) {
-    console.error("Error produk:", error);
-  }
-
-  // Tampilkan riwayat pesanan
-  try {
     renderAdminOrders();
+
   } catch (error) {
-    console.error("Error pesanan:", error);
+    console.error("ADMIN ERROR:", error);
+    alert("Gagal memverifikasi administrator: " + error.message);
   }
 });
 
